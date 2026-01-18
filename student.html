@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الطلاب | Student Exam Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Reusing previous styles with updates for Competition & AI */
+        body.student-mode {
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: auto;
+        }
+
+        .student-login-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .student-login-card h1 {
+            color: #d81b60;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: right;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .main-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #eee;
+            border-radius: 12px;
+        }
+
+        .start-btn {
+            background: #d81b60;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            transition: 0.2s;
+        }
+
+        .practice-btn {
+            background: #6c5ce7;
+        }
+
+        .comp-btn {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+        }
+
+        .exam-interface {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            min-height: 80vh;
+        }
+
+        /* Competition Lifelines */
+        .lifelines-bar {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #fff3e0;
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+
+        .lifeline-btn {
+            background: white;
+            border: 2px solid #f39c12;
+            color: #f39c12;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            display: none;
+            /* Hidden by default until enabled by config */
+            align-items: center;
+            gap: 5px;
+            transition: 0.2s;
+        }
+
+        .lifeline-btn.enabled {
+            display: flex;
+        }
+
+        .lifeline-btn:hover:not(:disabled) {
+            background: #f39c12;
+            color: white;
+        }
+
+        .lifeline-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(1);
+        }
+
+        /* AI Warning */
+        .ai-warning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: #ff4757;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            display: none;
+            z-index: 9999;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body class="student-mode">
+
+    <div id="ai-alert" class="ai-warning">⚠️ تحذير: تم اكتشاف سلوك غير طبيعي (خروج من الصفحة). سيتم وضع علامة على
+        إجابتك!</div>
+
+    <!-- Educational floating decorations -->
+    <img src="educational_decoration_pen.png" class="edu-deco pen-deco" alt="pen">
+    <img src="educational_decoration_book.png" class="edu-deco book-deco" alt="book">
+    <div class="edu-deco ruler-deco" style="font-size: 80px;">📏</div>
+
+    <!-- Navigation Controls -->
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="history.forward()" title="للأمام">←</button>
+        <button class="nav-btn" onclick="history.back()" title="للخلف">→</button>
+    </div>
+
+    <!-- Top Bar -->
+    <div class="container" style="max-width: 600px; margin-top: 20px;">
+        <div class="header-top-bar" id="student-top-bar">
+            <div id="welcome-msg">أهلاً بك يا بطل المستقبل! 🌟</div>
+            <div class="clock-item">
+                <span id="live-clock">00:00:00</span>
+                <span>🕒</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="student-login" class="student-login-card"
+        style="box-shadow: var(--shadow-premium); overflow: hidden; position: relative; padding: 0; max-width: 500px; margin: 40px auto; background: white; border-radius: 30px;">
+        <div style="background: white; padding: 40px 20px; text-align: center; border-bottom: 1px solid #eee;">
+            <img src="platform_logo.png" alt="Logo" style="height: 80px; margin-bottom: 15px;">
+            <h1 style="margin:0; font-size: 1.8rem; color: var(--text-main); font-weight: 900;">رواق المعرفة</h1>
+            <p style="color: var(--text-light); margin-top: 10px;">بوابة الطلاب الذكية</p>
+        </div>
+
+        <div style="padding: 30px;">
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label>👤 الاسم الثلاثي:</label>
+                <input type="text" id="student-name" placeholder="أدخل اسمك بالكامل" class="main-input" required>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label>📧 البريد الإلكتروني (Gmail/Yahoo):</label>
+                <input type="email" id="student-email" placeholder="example@gmail.com" class="main-input"
+                    style="direction: ltr;" required>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label>🔑 رمز الاختبار / المسابقة:</label>
+                <input type="text" id="exam-code" placeholder="أدخل الرمز هنا..." class="main-input"
+                    oninput="checkCompCode()">
+            </div>
+
+            <!-- Team Select (Hidden) -->
+            <div id="team-select-wrapper" class="input-group"
+                style="display:none; animation:fadeIn 0.5s; margin-bottom: 20px;">
+                <label style="color:#f1c40f; font-weight:bold;">🏁 اختر فريقك للمنافسة:</label>
+                <select id="student-team-select" class="main-input" style="border-color:#f1c40f; border-radius: 12px;">
+                    <option value="">-- اختر الفريق --</option>
+                </select>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:15px;">
+                <button class="start-btn" onclick="verifyStudent('code')"
+                    style="background: var(--primary-gradient); border-radius: 15px; height: 50px; font-weight: 800;">🚀
+                    دخول</button>
+                <button class="start-btn practice-btn" onclick="verifyStudent('practice')"
+                    style="background: var(--secondary-gradient); border-radius: 15px; height: 50px; font-weight: 800;">🏋️
+                    تدريب</button>
+            </div>
+
+            <div
+                style="margin-top:20px; text-align:center; display:flex; gap:15px; justify-content:center; border-top: 1px solid #f1f2f6; padding-top: 20px;">
+                <a href="#" onclick="showAssignments()"
+                    style="color:var(--text-main); text-decoration:none; font-size: 0.95rem; font-weight: bold;">📅
+                    الواجبات اليومية</a>
+                <span style="color:#eee">|</span>
+                <a href="#" onclick="openAchievements()"
+                    style="color:#f39c12; font-weight:bold; text-decoration:none; font-size: 0.85rem;">🏆 الإنجازات</a>
+                <span style="color:#eee">|</span>
+                <a href="#" onclick="openStudyPlan()"
+                    style="color:#6c5ce7; font-weight:bold; text-decoration:none; font-size: 0.85rem;">📅 خطتي</a>
+            </div>
+        </div>
+
+        <div
+            style="position: absolute; right: -30px; bottom: -30px; opacity: 0.05; transform: rotate(-15deg); pointer-events: none;">
+            <img src="school_tools_banner.png" style="width: 250px;" alt="tools">
+        </div>
+    </div>
+
+    <!-- Exam Lobby (Waiting Room) -->
+    <div id="exam-lobby" style="display:none; text-align:center; padding:50px 20px; animation:fadeIn 0.5s;">
+        <div
+            style="background:white; max-width:500px; margin:0 auto; padding:40px; border-radius:30px; box-shadow:var(--shadow-premium);">
+            <div class="loader-academic" style="font-size:4rem; margin-bottom:20px;">⏳</div>
+            <h2 id="lobby-exam-title" style="color:var(--text-main); margin-bottom:10px;">-</h2>
+            <div id="lobby-status-text" style="color:var(--text-light); margin-bottom:30px; font-size:1.1rem;">يرجى
+                الانتظار، سيقوم المعلم ببدء الاختبار قريباً...</div>
+
+            <div
+                style="background:#f0f0ff; padding:20px; border-radius:20px; border:2px dashed #6c5ce7; margin-bottom:30px;">
+                <p style="color:#6c5ce7; font-size:0.9rem; font-weight:bold; margin-bottom:5px;">رمز الدخول للجلسة:</p>
+                <div id="lobby-exam-code" style="font-size:2.5rem; font-weight:900; color:#2d3436; letter-spacing:3px;">
+                    000000</div>
+            </div>
+
+            <p style="font-size:0.85rem; color:#888;">يمكن لزملائك الانضمام باستخدام هذا الرمز</p>
+        </div>
+    </div>
+
+    <!-- Interface -->
+    <div id="exam-interface" class="exam-interface">
+        <header
+            style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #eee;padding-bottom:1rem;margin-bottom:2rem;">
+            <div>
+                <h2 id="exam-title-display" style="margin-bottom: 5px;">العنوان</h2>
+                <div style="display:flex; gap:15px; align-items:center;">
+                    <span id="student-name-display" style="font-weight:600; color:#636e72;">الطالب: -</span>
+                    <div id="persistent-code-badge"
+                        style="background:#f0f0ff; padding:4px 12px; border-radius:20px; border:1px solid #6c5ce7; color:#6c5ce7; font-size:0.85rem; font-weight:bold; display:none;">
+                        🔑 رمز الدخول: <span id="persistent-exam-code">######</span>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align:left; display: flex; align-items: center; gap: 15px;">
+                <div id="timer" style="font-size:1.5rem;color:#2d3436;font-weight:bold;">00:00</div>
+                <button class="close-btn" onclick="location.reload()"
+                    style="position: static; margin: 0; float: none;">×</button>
+            </div>
+        </header>
+
+        <!-- Timer Progress Bar -->
+        <div class="progress-bar"
+            style="height:8px; background:#e1e1e1; margin-bottom:20px; border-radius:4px; overflow:hidden;">
+            <div id="timer-bar" class="fill"
+                style="width:100%; background:#00b894; transition: width 1s linear, background 1s ease;"></div>
+        </div>
+
+        <!-- Media Tools (Camera / Mic) -->
+        <div id="media-tools"
+            style="background:#fff; padding:10px 20px; border-radius:12px; margin-bottom:20px; display:flex; gap:15px; align-items:center; border:1px solid #e1e1e1;">
+            <strong style="color:#2d3436;">🎤 أدوات المشاركة:</strong>
+            <button class="lifeline-btn enabled" onclick="toggleMic()" id="btn-mic"
+                style="border-color:#0984e3; color:#0984e3;">
+                🎙️ استخدام المايكروفون
+            </button>
+            <button class="lifeline-btn enabled" onclick="toggleCam()" id="btn-cam"
+                style="border-color:#e17055; color:#e17055;">
+                📷 فتح الكاميرا
+            </button>
+            <span id="media-status" style="font-size:0.9rem; color:#666; margin-right:auto;"></span>
+        </div>
+
+        <!-- Competition Lifelines Area -->
+        <div id="lifelines-area" class="lifelines-bar" style="display:none;">
+            <button id="btn-del1" class="lifeline-btn" onclick="useLifeline('del1', this)">✂️ حذف إجابة (-25% من
+                السؤال)</button>
+            <button id="btn-del2" class="lifeline-btn" onclick="useLifeline('del2', this)">✂️✂️ حذف إجابتين (-33% من
+                السؤال)</button>
+            <button id="btn-friend" class="lifeline-btn" onclick="useLifeline('friend', this)">📞 صديق (-25% من
+                السؤال)</button>
+            <button id="btn-time" class="lifeline-btn" onclick="useLifeline('time', this)">⏳ وقت إضافي (-25% من
+                السؤال)</button>
+        </div>
+
+        <div id="questions-container"></div>
+
+        <div id="actions" style="margin-top:2rem; display:flex; gap:10px;">
+            <button id="submit-btn" class="start-btn" onclick="submitWork()">تسليم ✅</button>
+            <button class="start-btn practice-btn" onclick="openStudyPlan()" style="flex:1; background:#00b894;">📅 خطة
+                مذاكرتي</button>
+        </div>
+    </div>
+
+    <!-- Millionaire Interface -->
+    <div id="millionaire-interface" class="millionaire-theme"
+        style="display:none; min-height:100vh; padding:20px; position:relative; overflow-x:hidden;">
+        <div class="millionaire-lifelines">
+            <div id="m-life-50" class="lifeline-circle" onclick="useMillionaireLifeline('50')">50:50</div>
+            <div id="m-life-friend" class="lifeline-circle" onclick="useMillionaireLifeline('friend')">📞</div>
+            <div id="m-life-audience" class="lifeline-circle" onclick="useMillionaireLifeline('audience')">👥</div>
+        </div>
+
+        <div class="millionaire-question-box">
+            <div class="millionaire-q-text" id="m-q-text">السؤال سيظهر هنا...</div>
+            <div class="millionaire-answers-grid" id="m-answers">
+                <!-- Answer buttons -->
+            </div>
+        </div>
+
+        <div class="millionaire-ladder" id="m-ladder">
+            <!-- Ladder items -->
+        </div>
+
+        <!-- Audience Poll Overlay -->
+        <div id="audience-poll" class="audience-poll-backdrop">
+            <div class="audience-poll-container">
+                <h3 style="color:#f1c40f;">👥 تصويت الجمهور</h3>
+                <div class="poll-bars" id="poll-bars">
+                    <!-- Bars -->
+                </div>
+                <button class="action-btn" onclick="closeAudiencePoll()"
+                    style="margin-top:20px; background:#f1c40f; color:#0c2461;">حسناً</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Study Plan Modal -->
+    <div id="study-plan-modal" class="modal"
+        style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:white; width:90%; max-width:500px; padding:2rem; border-radius:20px; box-shadow:0 0 50px rgba(0,0,0,0.2); z-index:1000;">
+        <h2 style="color:#00b894; margin-bottom:15px;">📅 خطة المذاكرة الشخصية</h2>
+        <div style="display:flex; gap:10px; margin-bottom:15px;">
+            <input type="text" id="new-task-input" class="main-input"
+                placeholder="مهمة جديدة (مثال: مراجعة الوحدة الأولى)">
+            <button onclick="addStudyTask()" class="action-btn primary-btn" style="width:auto;">+</button>
+        </div>
+        <ul id="study-tasks-list" style="list-style:none; padding:0; max-height:300px; overflow-y:auto;">
+            <!-- Tasks go here -->
+        </ul>
+        <button onclick="document.getElementById('study-plan-modal').style.display='none'"
+            style="margin-top:15px; width:100%; padding:10px; background:#eee; border:none; border-radius:10px; cursor:pointer;">إغلاق</button>
+    </div>
+
+    <script>
+        let currentMode = 'exam';
+        let aiSuspicionCount = 0;
+        let activeExam = null;
+
+        // Listen for back button
+        window.addEventListener('popstate', (event) => {
+            if (document.getElementById('exam-interface').style.display === 'block') {
+                location.reload();
+            }
+        });
+
+        // Tracking penalties per question? 
+        // For simplicity in this version, we will track "Total Lifeline Penalties Points"
+        // Because checking which question is "current" in a single page layout is tricky.
+        // We will assume lifelines apply globally to the "next answer" or just accumulate deduction points.
+        // Better: count quantity of used lifelines and subtract their 'weight' from the final grade roughly.
+        // E.g. If exam has 10 questions (10 pts each). 
+        // Using 'Delete 1' costs 2.5 pts.
+        let penaltyPoints = 0;
+
+        // AI Detection Logic
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && currentMode === 'exam') {
+                aiSuspicionCount++;
+                showAiWarning();
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            // Only trigger if tabLock is enabled (flag set in loadRealExam)
+            if (activeExam && window.isTabLockEnabled) {
+                aiSuspicionCount++;
+                showAiWarning();
+            }
+        });
+
+        function showAiWarning() {
+            const banner = document.getElementById('ai-alert');
+            banner.style.display = 'block';
+            setTimeout(() => banner.style.display = 'none', 4000);
+        }
+
+        function checkCompCode() {
+            const code = document.getElementById('exam-code').value;
+            const compData = JSON.parse(localStorage.getItem('active_competition') || 'null');
+            const teamSelect = document.getElementById('team-select-wrapper');
+
+            if (compData && compData.isActive && compData.code == code) {
+                // Show Team Select
+                teamSelect.style.display = 'block';
+                const select = document.getElementById('student-team-select');
+                if (select.options.length <= 1) {
+                    compData.teams.forEach(t => {
+                        const opt = document.createElement('option');
+                        opt.value = t;
+                        opt.innerText = t;
+                        select.appendChild(opt);
+                    });
+                }
+            } else {
+                teamSelect.style.display = 'none';
+            }
+        }
+
+        function verifyStudent(mode) {
+            const name = document.getElementById('student-name').value;
+            const email = document.getElementById('student-email').value;
+
+            if (!name) return alert('يرجى إدخال اسمك أولاً');
+
+            // Email Validation Logic for Gmail/Yahoo
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com)$/;
+            if (!emailRegex.test(email.toLowerCase())) {
+                return alert('⚠️ عذراً، يجب تسجيل الدخول باستخدام بريد إلكتروني Gmail أو Yahoo فقط (مثال: student@gmail.com)');
+            }
+
+            let isComp = false;
+
+            if (mode === 'code') {
+                const code = document.getElementById('exam-code').value;
+                const compData = JSON.parse(localStorage.getItem('active_competition') || 'null');
+
+                if (compData && compData.isActive && compData.code == code) {
+                    // Competition Mode
+                    const team = document.getElementById('student-team-select').value;
+                    if (!team) return alert('يرجى اختيار الفريق للمشاركة في المسابقة');
+
+                    isComp = true;
+                    // Save Player Context
+                    localStorage.setItem('current_player_context', JSON.stringify({
+                        name,
+                        email,
+                        team,
+                        mode: 'competition'
+                    }));
+                } else if (code) {
+                    // Real Exam Mode
+                    loadRealExam(code);
+                    return; // loadRealExam handles UI
+                } else {
+                    return alert('الرمز غير صحيح');
+                }
+            } else if (mode === 'practice') {
+                localStorage.setItem('current_player_context', JSON.stringify({ name, email, mode: 'practice' }));
+                loadPracticeExam();
+            }
+
+            document.getElementById('student-login').style.display = 'none';
+            document.getElementById('exam-interface').style.display = 'block';
+            document.getElementById('student-name-display').innerText = `الطالب: ${name}`;
+
+            history.pushState({ screen: 'exam' }, "");
+
+            if (isComp) startCompetitionMode();
+        }
+
+        function loadRealExam(code) {
+            const exams = JSON.parse(localStorage.getItem('exams') || '[]');
+            const exam = exams.find(e => (e.code && e.code == code) || e.id == code || e.title === code);
+
+            if (!exam) return alert('لم يتم العثور على الاختبار. تأكد من الرمز الصحيح.');
+
+            activeExam = exam;
+            const settings = exam.settings || {};
+
+            // 1. Check if Launched
+            if (!exam.isLaunched) {
+                showLobby(exam);
+                return;
+            }
+
+            startRealExamSession(exam);
+        }
+
+        function showLobby(exam) {
+            document.getElementById('student-login').style.display = 'none';
+            document.getElementById('exam-lobby').style.display = 'block';
+            document.getElementById('lobby-exam-title').innerText = exam.title;
+            document.getElementById('lobby-exam-code').innerText = exam.code || '---';
+
+            // Poll for launch status
+            if (window.lobbyPollInterval) clearInterval(window.lobbyPollInterval);
+            window.lobbyPollInterval = setInterval(() => {
+                const exams = JSON.parse(localStorage.getItem('exams') || '[]');
+                const currentExam = exams.find(e => e.id === exam.id);
+                if (currentExam && currentExam.isLaunched) {
+                    clearInterval(window.lobbyPollInterval);
+                    document.getElementById('lobby-status-text').innerHTML = "🚀 جاري بدء الاختبار... استعد!";
+                    setTimeout(() => {
+                        document.getElementById('exam-lobby').style.display = 'none';
+                        startRealExamSession(currentExam);
+                    }, 2000);
+                }
+            }, 2000);
+        }
+
+        function startRealExamSession(exam) {
+            activeExam = exam;
+            const settings = exam.settings || {};
+
+            // UI Setup
+            document.getElementById('student-login').style.display = 'none';
+            document.getElementById('exam-interface').style.display = 'block';
+            document.getElementById('exam-title-display').innerText = exam.title;
+
+            // Show entry code badge
+            const codeBadge = document.getElementById('persistent-code-badge');
+            if (codeBadge && exam.code) {
+                codeBadge.style.display = 'block';
+                document.getElementById('persistent-exam-code').innerText = exam.code;
+            }
+
+            history.pushState({ screen: 'exam' }, "");
+
+            // Duration and Timer
+            const duration = settings.timeConfig && settings.timeConfig.duration ? parseInt(settings.timeConfig.duration) : 30;
+
+            // Timer Bar Setting
+            const bar = document.getElementById('timer-bar').parentElement;
+            if (settings.showTimerBar === false) bar.style.display = 'none';
+
+            window.isTabLockEnabled = settings.tabLock !== false;
+
+            let qs = [...exam.questions];
+            if (settings.shuffle) {
+                qs = qs.sort(() => Math.random() - 0.5);
+            }
+
+            renderQuestions(qs);
+            startTimer(duration);
+        }
+
+        function loadMockExam() {
+            const questions = [
+                { id: 1, text: "ما هو ناتج 5 + 7؟", options: ["10", "12", "15", "11"], correctIndex: 1 },
+                { id: 2, text: "عاصمة المملكة العربية السعودية هي:", options: ["الرياض", "جدة", "مكة المكرمة", "الدمام"], correctIndex: 0 }
+            ];
+            activeExam = { questions };
+            renderQuestions(questions);
+            startTimer(30);
+        }
+
+        function loadPracticeExam() {
+            const practiceQs = [
+                {
+                    q: "أي مما يلي يعتبر من مصادر الطاقة المتجددة؟",
+                    options: ["الفحم", "النفط", "الطاقة الشمسية", "الغاز الطبيعي"]
+                }
+            ];
+            renderQuestions(practiceQs.map((q, i) => ({ id: i, text: q.q, options: q.options })));
+            document.getElementById('exam-title-display').innerText = 'تدريب تفاعلي';
+        }
+
+        let lifelineUsed = false;
+        let usedGlobalLifelines = { del1: false, del2: false, friend: false, time: false };
+        let timerInterval;
+
+        function useLifeline(type, btn) {
+            if (usedGlobalLifelines[type]) return alert('⚠️ استخدمت هذه الوسيلة بالفعل!');
+            if (!activeExam) return;
+
+            usedGlobalLifelines[type] = true;
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+
+            // Find current/last visible question to apply effect or apply globally
+            // Usually, lifelines in these games apply to the "current" question.
+            // Since we show all, we might need to ask "Which question number?".
+            // But to keep it simple, we'll ask the user or apply to the first unanswered one.
+            const qNum = prompt('أدخل رقم السؤال الذي تريد استخدام الوسيلة فيه:');
+            const qIdx = parseInt(qNum) - 1;
+
+            if (isNaN(qIdx) || qIdx < 0 || qIdx >= activeExam.questions.length && type !== 'time') {
+                if (type !== 'time') {
+                    usedGlobalLifelines[type] = false;
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    return alert('رقم سؤال غير صحيح');
+                }
+            }
+
+            const q = activeExam.questions[qIdx];
+            const penaltyBase = 100 / activeExam.questions.length;
+
+            if (type === 'del1') {
+                hideWrongAnswers(qIdx, 1);
+                penaltyPoints += penaltyBase * 0.25;
+            } else if (type === 'del2') {
+                hideWrongAnswers(qIdx, 2);
+                penaltyPoints += penaltyBase * 0.33;
+            } else if (type === 'friend') {
+                const correct = q.correctIndex !== undefined ? q.correctIndex : 0;
+                alert(`📞 صديقك يقول: "أعتقد أن الإجابة الصحيحة هي: ${q.options[correct]}"`);
+                penaltyPoints += penaltyBase * 0.25;
+            } else if (type === 'time') {
+                // Add 5 minutes to timer logic?
+                // For simplicity, we just alert and we would need to update startTimer logic
+                alert('⏳ تم منحك وقت إضافي (تخيلي في هذا العرض)!');
+                penaltyPoints += penaltyBase * 0.25;
+            }
+
+            alert(`✅ تم استخدام الوسيلة. سيتم خصم الدرجة من الإجمالي عند التسليم.`);
+        }
+
+        function hideWrongAnswers(qIdx, count) {
+            if (!activeExam || !activeExam.questions[qIdx]) return;
+            const q = activeExam.questions[qIdx];
+            const correct = q.correctIndex !== undefined ? q.correctIndex : 0;
+            const wrongs = q.options.map((_, idx) => idx).filter(idx => idx !== correct);
+
+            for (let i = 0; i < count && i < wrongs.length; i++) {
+                const toRemove = wrongs[i];
+                const lbl = document.getElementById(`lbl-${qIdx}-${toRemove}`);
+                if (lbl) {
+                    lbl.style.textDecoration = 'line-through';
+                    lbl.style.opacity = '0.5';
+                    lbl.querySelector('input').disabled = true;
+                }
+            }
+        }
+
+        function startTimer(durationMinutes) {
+            const totalSeconds = durationMinutes * 60;
+            let remaining = totalSeconds;
+            const bar = document.getElementById('timer-bar');
+            const timerText = document.getElementById('timer');
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                remaining--;
+
+                // Text Update
+                const m = Math.floor(remaining / 60);
+                const s = remaining % 60;
+                timerText.innerText = `${m}:${s < 10 ? '0' + s : s}`;
+
+                // Bar Update
+                const percentage = (remaining / totalSeconds) * 100;
+                bar.style.width = percentage + '%';
+
+                // Color Gradient Logic (Green -> Yellow -> Red)
+                if (percentage > 50) {
+                    bar.style.background = '#00b894'; // Green
+                } else if (percentage > 20) {
+                    bar.style.background = '#f1c40f'; // Yellow
+                } else {
+                    bar.style.background = '#e74c3c'; // Red
+                }
+
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerText.innerText = "00:00";
+                    // Play Sound
+                    const audio = new Audio('https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg');
+                    audio.play().catch(e => console.log('Audio blocked'));
+                    alert('⏰ انتهى الوقت!');
+                    submitWork();
+                }
+            }, 1000);
+        }
+
+        function renderQuestions(questions, isComp = false) {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = questions.map((q, i) => {
+                let optionsHtml = '';
+
+                if (q.type === 'tf') {
+                    optionsHtml = `
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                            <label style="display:block;padding:15px;background:white;border-radius:12px;cursor:pointer;text-align:center;border:2px solid #eee;">
+                                <input type="radio" name="q${i}" value="0"> صح ✅
+                            </label>
+                            <label style="display:block;padding:15px;background:white;border-radius:12px;cursor:pointer;text-align:center;border:2px solid #eee;">
+                                <input type="radio" name="q${i}" value="1"> خطأ ❌
+                            </label>
+                        </div>
+                    `;
+                } else if (q.type === 'fill') {
+                    const parts = q.text.split('[__]');
+                    const displayText = parts.length > 1 ? parts.join('<input type="text" class="fill-blank-input" placeholder="..." style="border:none;border-bottom:2px solid var(--accent-color);width:100px;text-align:center;font-weight:bold;color:var(--accent-color); background:transparent;">') : q.text;
+                    optionsHtml = `<div style="padding:15px; background:#fff; border-radius:12px; border:1px solid #eee;">${parts.length === 1 ? '<input type="text" class="fill-blank-input" placeholder="اكتب الإجابة هنا..." style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc;">' : ''}</div>`;
+                    q.displayText = displayText; // Temporary display override
+                } else if (q.type === 'essay') {
+                    optionsHtml = `<textarea name="q${i}" placeholder="اكتب إجابتك هنا بالتفصيل..." style="width:100%; height:150px; padding:15px; border-radius:12px; border:1px solid #eee; font-family: Cairo;"></textarea>`;
+                } else {
+                    // Default to MCQ
+                    optionsHtml = q.options.map((opt, idx) => `
+                        <label id="lbl-${i}-${idx}" style="display:block;padding:12px;background:white;margin:8px 0;border-radius:10px;cursor:pointer;border:1px solid #eee;transition:0.3s; display:flex; align-items:center; gap:10px;">
+                            <input type="radio" name="q${i}" value="${idx}" style="transform:scale(1.2);"> ${opt}
+                        </label>
+                    `).join('');
+                }
+
+                return `
+                    <div class="question-card" id="q-card-${i}" style="background:#fff;padding:25px;border-radius:20px;margin-bottom:20px; box-shadow:0 10px 30px rgba(0,0,0,0.05); border:1px solid rgba(0,0,0,0.02);">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;">
+                            <h3 style="margin:0; color:#2d3436; line-height:1.6;">س${i + 1}: ${q.displayText || q.text}</h3>
+                            ${!lifelineUsed && q.type === 'mcq' ? `<button id="lifeline-btn-${i}" onclick="useLifelineOneTime(${i}, this)" style="background:#f0f0ff; border:1px dashed #6c5ce7; color:#6c5ce7; padding:6px 12px; border-radius:20px; cursor:pointer; font-size:0.8rem; font-weight:bold;">✂️ حذف إجابة</button>` : ''}
+                        </div>
+                        <div class="opts" id="opts-${i}">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Start Timer (Default 30 mins)
+            startTimer(30);
+        }
+
+        function useLifelineOneTime(qIdx, btn) {
+            if (lifelineUsed) return alert('⚠️ لقد استخدمت وسيلة المساعدة المسموحة بالفعل (مرة واحدة فقط).');
+            if (!activeExam) return; // Fallback for safety
+
+            // Mark as used
+            lifelineUsed = true;
+
+            // Disable all other buttons
+            document.querySelectorAll('[id^="lifeline-btn-"]').forEach(b => {
+                b.disabled = true;
+                b.style.opacity = 0.5;
+                if (b !== btn) b.style.display = 'none';
+            });
+            btn.innerText = '✂️ تم الاستخدام';
+
+            // Logic: Find a wrong answer and hide it
+            const q = activeExam.questions[qIdx];
+            // Mock logic if correctIndex missing (fallback)
+            const correct = q.correctIndex !== undefined ? q.correctIndex : 0;
+
+            // Find wrongs
+            const wrongs = q.options.map((_, idx) => idx).filter(idx => idx !== correct);
+            if (wrongs.length > 0) {
+                const toRemove = wrongs[Math.floor(Math.random() * wrongs.length)];
+                const lbl = document.getElementById(`lbl-${qIdx}-${toRemove}`);
+                if (lbl) {
+                    lbl.style.textDecoration = 'line-through';
+                    lbl.style.opacity = '0.5';
+                    lbl.querySelector('input').disabled = true;
+                }
+            }
+
+            // Apply Penalty (1/4 grade of this question)
+            // Assuming equal weight for now or just adding "points"
+            // Let's assume exam is out of 100.
+            const pointsPerQ = 100 / activeExam.questions.length;
+            const penalty = pointsPerQ * 0.25;
+            penaltyPoints += penalty;
+
+            alert(`✂️ تم حذف إجابة خاطئة.\nتم خصم ${Math.round(penalty * 10) / 10} درجة من رصيدك.`);
+        }
+
+        function showAssignments() {
+            const name = document.getElementById('student-name').value;
+            if (!name) return alert('يرجى إدخال اسمك أولاً لرؤية الواجبات المخصصة لك');
+
+            const classes = JSON.parse(localStorage.getItem('classes') || '[]');
+            const myClass = classes.find(c => c.students.some(s => s.name === name));
+
+            const assigns = JSON.parse(localStorage.getItem('assignments') || '[]');
+            const submissions = JSON.parse(localStorage.getItem('assignment_submissions') || '[]');
+
+            const myAssigns = assigns.filter(a =>
+                a.targetClass === 'all' ||
+                (myClass && (a.targetClass == myClass.id || a.targetClass == String(myClass.id)))
+            );
+
+            if (myAssigns.length === 0) return alert('لا توجد واجبات مخصصة لك حالياً.');
+
+            const container = document.getElementById('questions-container');
+            document.getElementById('student-login').style.display = 'none';
+            document.getElementById('exam-interface').style.display = 'block';
+            document.getElementById('exam-title-display').innerText = '📅 واجباتي الدراسية';
+            document.getElementById('submit-btn').style.display = 'none'; // Hide exam submit
+
+            container.innerHTML = `
+                <div style="background:#f8f9fa; padding:20px; border-radius:15px;">
+                    <h3>المهام المطلوبة:</h3>
+                    <div style="display:grid; grid-template-columns: 1fr; gap:15px; margin-top:15px;">
+                        ${myAssigns.map(a => {
+                const isDone = submissions.some(s => s.assignmentId == a.id && s.studentName === name);
+                return `
+                            <div style="background:white; padding:15px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.05); border:1px solid ${isDone ? '#00b894' : '#eee'};">
+                                <strong style="font-size:1.1rem; color:${isDone ? '#00b894' : '#2d3436'};">${a.title} ${isDone ? '✅' : ''}</strong>
+                                <p style="margin:5px 0; color:#666;">${a.desc}</p>
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+                                    <small style="color:#e17055;">📅 الموعد: ${a.date}</small>
+                                    ${isDone ? '<span style="color:#00b894; font-weight:bold;">تم التسليم</span>' : `<button class="action-btn" onclick="submitAssignment(${a.id})" style="background:#6c5ce7; color:white; border:none; padding:5px 15px; border-radius:8px; cursor:pointer;">تسليم المهمة 📤</button>`}
+                                </div>
+                            </div>
+                            `;
+            }).join('')}
+                    </div>
+                    <button class="start-btn" onclick="location.reload()" style="margin-top:20px; background:#636e72;">العودة للرئيسية</button>
+                </div>
+            `;
+        }
+
+        function submitAssignment(id) {
+            const name = document.getElementById('student-name').value;
+            const submissions = JSON.parse(localStorage.getItem('assignment_submissions') || '[]');
+
+            submissions.push({
+                id: Date.now(),
+                assignmentId: id,
+                studentName: name,
+                date: new Date().toLocaleString('ar-SA')
+            });
+
+            localStorage.setItem('assignment_submissions', JSON.stringify(submissions));
+            alert('✅ تم تسليم الواجب بنجاح!');
+            showAssignments(); // Refresh view
+        }
+
+        function submitWork() {
+            clearInterval(timerInterval);
+            let correct = 0;
+            let total = 0;
+            let feedback = "";
+            let answers = [];
+
+            const examRef = activeExam ? activeExam.questions : [];
+            const settings = (activeExam && activeExam.settings) ? activeExam.settings : {};
+
+            const cards = document.querySelectorAll('.question-card');
+            cards.forEach((card, idx) => {
+                total++;
+                const legitQ = examRef[idx];
+                let isCorrect = false;
+                let studentAnswer = "";
+
+                if (legitQ.type === 'essay') {
+                    studentAnswer = card.querySelector('textarea').value;
+                    isCorrect = true; // Essays are counted as submitted/correct for simple automated scoring
+                } else if (legitQ.type === 'fill') {
+                    const inputs = card.querySelectorAll('.fill-blank-input');
+                    studentAnswer = Array.from(inputs).map(i => i.value.trim()).join(' | ');
+                    // Check if student answer matches at least one of the variants in q.options
+                    isCorrect = (legitQ.options && legitQ.options.some(opt => opt.trim() === studentAnswer.split(' | ')[0].trim()));
+                } else {
+                    // MCQ or TF
+                    const selected = card.querySelector('input:checked');
+                    if (selected) {
+                        const val = parseInt(selected.value);
+                        studentAnswer = val;
+                        if (legitQ && val === legitQ.correctIndex) {
+                            isCorrect = true;
+                        }
+                    }
+                }
+
+                if (isCorrect) {
+                    correct++;
+                } else if (legitQ && settings.showExplanation) {
+                    feedback += `❌ السؤال ${idx + 1}: ${legitQ.explanation || 'لا يوجد شرح متاح.'}\n`;
+                }
+
+                answers.push(studentAnswer);
+            });
+
+            const pointsPerQ = 100 / (total || 1);
+            let rawScore = correct * pointsPerQ;
+            let finalScore = Math.max(0, rawScore - penaltyPoints);
+
+            const result = {
+                id: Date.now(),
+                studentName: document.getElementById('student-name').value,
+                score: Math.round(finalScore),
+                examTitle: document.getElementById('exam-title-display').innerText,
+                answers: answers,
+                isAiSuspected: aiSuspicionCount > 2
+            };
+
+            const allResults = JSON.parse(localStorage.getItem('exam_results') || '[]');
+            allResults.push(result);
+            localStorage.setItem('exam_results', JSON.stringify(allResults));
+
+            // Show results based on settings
+            if (settings.showResults !== false) {
+                let msg = `✅ تم تسليم الاختبار بنجاح!\n\n`;
+                msg += `النتيجة النهائية: ${Math.round(finalScore)}%\n`;
+                if (penaltyPoints > 0) msg += `(خصم مساعدات: ${Math.round(penaltyPoints)})\n`;
+                if (result.isAiSuspected) msg += `⚠️ تنبيه: تم رصد محاولات خروج من الصفحة.\n`;
+                if (feedback && settings.showExplanation) msg += `\n--- مراجعة الأخطاء ---\n${feedback}`;
+
+                alert(msg);
+            } else {
+                alert('✅ تم تسليم إجابتك بنجاح. سيتم إعلان النتائج لاحقاً من قبل المعلم.');
+            }
+
+            location.reload();
+        }
+
+        function showAssignments() {
+            const assigns = JSON.parse(localStorage.getItem('assignments') || '[]');
+            if (assigns.length === 0) return alert('لا توجد واجبات حالياً');
+            let msg = "📅 واجباتك:\n";
+            assigns.forEach(a => msg += `- ${a.title} (تسليم: ${a.date})\n`);
+            alert(msg);
+        }
+
+        // Media Logic
+        function toggleMic() {
+            checkMediaPermission().then(allowed => {
+                if (allowed) {
+                    const btn = document.getElementById('btn-mic');
+                    const isActive = btn.classList.contains('active-tool');
+                    if (isActive) {
+                        btn.style.background = 'white';
+                        btn.style.color = '#0984e3';
+                        btn.classList.remove('active-tool');
+                        document.getElementById('media-status').innerText = 'تم كتم الصوت 🔇';
+                    } else {
+                        btn.style.background = '#0984e3';
+                        btn.style.color = 'white';
+                        btn.classList.add('active-tool');
+                        document.getElementById('media-status').innerText = 'جاري التسجيل الصوتي... ⏺️';
+                    }
+                }
+            });
+        }
+
+        function toggleCam() {
+            checkMediaPermission().then(allowed => {
+                if (allowed) {
+                    const btn = document.getElementById('btn-cam');
+                    const isActive = btn.classList.contains('active-tool');
+                    if (isActive) {
+                        btn.style.background = 'white';
+                        btn.style.color = '#e17055';
+                        btn.classList.remove('active-tool');
+                        document.getElementById('media-status').innerText = 'تم إغلاق الكاميرا 🚫';
+                    } else {
+                        btn.style.background = '#e17055';
+                        btn.style.color = 'white';
+                        btn.classList.add('active-tool');
+                        document.getElementById('media-status').innerText = 'الكاميرا قيد التشغيل 📹';
+
+                        // Create a mock video preview
+                        if (!document.getElementById('mock-video-preview')) {
+                            const vid = document.createElement('div');
+                            vid.id = 'mock-video-preview';
+                            vid.innerHTML = '<div style="width:150px;height:100px;background:#333;color:white;display:flex;align-items:center;justify-content:center;margin-top:10px;border-radius:8px;">فيديو المعاينة</div>';
+                            document.getElementById('media-tools').appendChild(vid);
+                        }
+                    }
+                }
+            });
+        }
+
+        function checkMediaPermission() {
+            return new Promise((resolve) => {
+                const allowed = localStorage.getItem('media_permission') === 'true';
+                if (!allowed) {
+                    alert('⛔ عذراً، لم يمنح المشرف إذناً باستخدام الكاميرا أو المايكروفون لهذا الاختبار.');
+                    resolve(false);
+                } else {
+                    resolve(true);
+                }
+            });
+        }
+
+        // --- Gamification & Incentives System ---
+        function openAchievements() {
+            const name = document.getElementById('student-name').value;
+            if (!name) return alert('يرجى تسجيل الدخول أولاً لرؤية إنجازاتك');
+
+            checkAchievements(name, true); // Force show modal
+        }
+
+        function getStudentStats(name) {
+            const key = `stats_${name.trim()}`;
+            const stats = JSON.parse(localStorage.getItem(key) || '{"logins":0, "exams":0, "assignments":0, "badges":[]}');
+            return { key, stats };
+        }
+
+        function checkAchievements(name, showModal = false) {
+            const { key, stats } = getStudentStats(name);
+
+            // Definte Milestones (20 Exams, 20 Assignments, etc.)
+            const milestones = [
+                { type: 'exams', target: 20, id: 'exam_master', icon: '🎓', title: 'خبير الاختبارات', desc: 'أتممت 20 اختباراً بنجاح!' },
+                { type: 'assignments', target: 20, id: 'hw_hero', icon: '📝', title: 'بطل الواجبات', desc: 'أنجزت 20 واجباً دراسياً!' },
+                { type: 'logins', target: 10, id: 'loyal_student', icon: '🔥', title: 'طالب مثابر', desc: 'سجلت دخولك 10 مرات!' }
+            ];
+
+            // Check for new badges
+            milestones.forEach(m => {
+                if (stats[m.type] === undefined) stats[m.type] = 0; // init if missing
+                if (stats[m.type] >= m.target && !stats.badges.includes(m.id)) {
+                    stats.badges.push(m.id);
+                    // Toast Notification
+                    const toast = document.createElement('div');
+                    toast.style.cssText = "position:fixed; top:20px; left:50%; transform:translateX(-50%); background:gold; padding:15px; border-radius:30px; box-shadow:0 10px 30px rgba(0,0,0,0.2); z-index:9999; animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); text-align:center; border:2px solid orange;";
+                    toast.innerHTML = `<span style="font-size:2rem">${m.icon}</span><div style="font-weight:bold; color:#d35400;">مبروك! حصلت على وسام<br>${m.title}</div>`;
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 4000);
+                }
+            });
+
+            localStorage.setItem(key, JSON.stringify(stats));
+
+            if (showModal) {
+                renderAchievementsModal(name, stats, milestones);
+            }
+        }
+
+        function openAchievements() {
+            const name = document.getElementById('student-name').value;
+            if (!name) return alert('يرجى إدخال الاسم أولاً');
+            checkAchievements(name, true);
+        }
+
+        function renderAchievementsModal(name, stats, milestones) {
+            // Create modal if not exists
+            let modal = document.getElementById('achievements-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'achievements-modal';
+                modal.className = 'modal active';
+                modal.style.cssText = "position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:white; width:90%; max-width:600px; padding:2rem; border-radius:20px; box-shadow:0 0 50px rgba(0,0,0,0.2); z-index:1000; display:block;";
+                document.body.appendChild(modal);
+
+                // Overlay
+                const overlay = document.createElement('div');
+                overlay.id = 'achievements-overlay';
+                overlay.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:999;";
+                overlay.onclick = () => { modal.remove(); overlay.remove(); };
+                document.body.appendChild(overlay);
+            }
+
+            modal.innerHTML = `
+                <div style="text-align:center">
+                    <h2 style="color:#d81b60; margin-bottom:1rem;">🏆 لوحة الشرف والإنجازات</h2>
+                    <h3 style="color:#555;">الطالب: ${name}</h3>
+                    
+                    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin:2rem 0;">
+                        <div style="background:#fce4ec; padding:10px; border-radius:10px;">
+                            <div style="font-size:1.5rem; color:#d81b60;">${stats.exams || 0}/20</div>
+                            <small>الاختبارات</small>
+                        </div>
+                        <div style="background:#e3f2fd; padding:10px; border-radius:10px;">
+                            <div style="font-size:1.5rem; color:#0984e3;">${stats.assignments || 0}/20</div>
+                            <small>الواجبات</small>
+                        </div>
+                        <div style="background:#fff3e0; padding:10px; border-radius:10px;">
+                            <div style="font-size:1.5rem; color:#e67e22;">${stats.logins || 0}</div>
+                            <small>مرات الدخول</small>
+                        </div>
+                    </div>
+
+                    <h4 style="text-align:right; margin-bottom:10px;">🎖️ الأوسمة المكتسبة:</h4>
+                    <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; min-height:100px; background:#f9f9f9; padding:15px; border-radius:12px;">
+                        ${stats.badges.length ? stats.badges.map(bId => {
+                const m = milestones.find(x => x.id === bId);
+                return `<div style="text-align:center; width:80px;" title="${m.desc}">
+                                <div style="font-size:2.5rem; filter:drop-shadow(0 5px 5px rgba(0,0,0,0.1));">${m.icon}</div>
+                                <span style="font-size:0.7rem; font-weight:bold; display:block;">${m.title}</span>
+                            </div>`;
+            }).join('') : '<span style="color:#999; margin:auto;">لم تحصل على أوسمة بعد. شد حيلك! 💪</span>'}
+                    </div>
+
+                    <button onclick="document.getElementById('achievements-modal').remove(); document.getElementById('achievements-overlay').remove();" style="margin-top:20px; background:#2d3436; color:white; border:none; padding:10px 30px; border-radius:20px; cursor:pointer;">إغلاق</button>
+                </div>
+            `;
+        }
+
+        // Override logic to increment stats
+        const originalVerify = verifyStudent;
+        verifyStudent = function (mode) {
+            const name = document.getElementById('student-name').value;
+            if (name) {
+                const { key, stats } = getStudentStats(name);
+                stats.logins = (stats.logins || 0) + 1;
+                localStorage.setItem(key, JSON.stringify(stats));
+                checkAchievements(name);
+            }
+            originalVerify(mode);
+
+            // Add Stats Button to Header
+            setTimeout(() => {
+                const header = document.querySelector('header div');
+                if (header && !document.getElementById('stats-btn-header')) {
+                    const btn = document.createElement('button');
+                    btn.id = 'stats-btn-header';
+                    btn.innerHTML = '🏆 إنجازاتي';
+                    btn.style.cssText = "margin-right:15px; background:gold; border:none; padding:5px 15px; border-radius:15px; cursor:pointer; font-weight:bold; color:#d35400;";
+                    btn.onclick = () => openAchievements();
+                    header.appendChild(btn);
+                }
+            }, 500);
+        };
+
+        const originalSubmit = submitWork;
+        submitWork = function () {
+            // Simply increment exam count on any submit for now
+            const name = document.getElementById('student-name').value;
+            if (name) {
+                const { key, stats } = getStudentStats(name);
+                stats.exams = (stats.exams || 0) + 1;
+                localStorage.setItem(key, JSON.stringify(stats));
+                checkAchievements(name);
+            }
+            originalSubmit();
+        };
+        // Study Plan Logic
+        function openStudyPlan() {
+            document.getElementById('study-plan-modal').style.display = 'block';
+            renderStudyTasks();
+        }
+
+        function renderStudyTasks() {
+            const tasks = JSON.parse(localStorage.getItem('study_plan') || '[]');
+            const list = document.getElementById('study-tasks-list');
+            if (tasks.length === 0) list.innerHTML = '<li style="color:#999; text-align:center;">القائمة فارغة. أضف مهامك الدراسية!</li>';
+            else {
+                list.innerHTML = tasks.map((t, i) => `
+                    <li style="padding:10px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+                        <span style="${t.done ? 'text-decoration:line-through; color:#aaa;' : ''}" onclick="toggleTask(${i})">${t.text}</span>
+                        <button onclick="deleteTask(${i})" style="color:red; background:none; border:none; cursor:pointer;">❌</button>
+                    </li>
+                `).join('');
+            }
+        }
+
+        function addStudyTask() {
+            const input = document.getElementById('new-task-input');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const tasks = JSON.parse(localStorage.getItem('study_plan') || '[]');
+            tasks.push({ text: val, done: false });
+            localStorage.setItem('study_plan', JSON.stringify(tasks));
+
+            input.value = '';
+            renderStudyTasks();
+        }
+
+        function toggleTask(idx) {
+            const tasks = JSON.parse(localStorage.getItem('study_plan') || '[]');
+            tasks[idx].done = !tasks[idx].done;
+            localStorage.setItem('study_plan', JSON.stringify(tasks));
+            renderStudyTasks();
+        }
+
+        function deleteTask(idx) {
+            const tasks = JSON.parse(localStorage.getItem('study_plan') || '[]');
+            tasks.splice(idx, 1);
+            localStorage.setItem('study_plan', JSON.stringify(tasks));
+            renderStudyTasks();
+        }
+    </script>
+</body>
+
+</html>
